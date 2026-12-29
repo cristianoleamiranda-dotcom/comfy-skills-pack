@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Usage system for the skills in ./skills.
+#   skill list              list skill names (one per line, sorted)
+#   skill show <name>       print the SKILL.md of <name>
+#   skill path <name>       print the path of <name>
+set -u
+
+SKILLS_DIR="$(cd "$(dirname "$0")/skills" && pwd)"
+
+usage() {
+  cat <<'USAGE'
+Usage: skill <command> [args]
+
+Commands:
+  list              list skill names (one per line, sorted)
+  show <name>       print the SKILL.md of <name>
+  path <name>       print the path of <name>
+USAGE
+}
+
+if [ $# -lt 1 ]; then
+  usage
+  exit 1
+fi
+
+cmd="$1"
+
+case "$cmd" in
+  list)
+    find "$SKILLS_DIR" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort
+    ;;
+  show)
+    if [ $# -lt 2 ]; then
+      echo "skill show requires a skill name" >&2
+      exit 1
+    fi
+    name="$2"
+    if [ -f "$SKILLS_DIR/$name/SKILL.md" ]; then
+      cat "$SKILLS_DIR/$name/SKILL.md"
+    else
+      echo "skill not found: $name" >&2
+      exit 1
+    fi
+    ;;
+  path)
+    if [ $# -lt 2 ]; then
+      echo "skill path requires a skill name" >&2
+      exit 1
+    fi
+    name="$2"
+    if [ -d "$SKILLS_DIR/$name" ]; then
+      echo "$SKILLS_DIR/$name"
+    else
+      echo "skill not found: $name" >&2
+      exit 1
+    fi
+    ;;
+  *)
+    usage
+    exit 1
+    ;;
+esac
